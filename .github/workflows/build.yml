@@ -7,10 +7,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-
       - name: Unpack the project zip
         run: |
           unzip -q ./*.zip
