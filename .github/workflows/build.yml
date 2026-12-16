@@ -1,0 +1,54 @@
+name: Build OnlineTranslator (rootless)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack the project zip
+        run: |
+          unzip -q ./*.zip
+          ls -la OnlineTranslator
+
+      - name: Install build tools
+        run: brew install ldid dpkg make xz
+
+      - name: Install Theos
+        run: |
+          git clone --recursive --depth 1 https://github.com/theos/theos.git "$HOME/theos"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Install iOS 16.5 SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git /tmp/sdks
+          cd /tmp/sdks && git sparse-checkout set iPhoneOS16.5.sdk
+          mkdir -p "$HOME/theos/sdks"
+          mv iPhoneOS16.5.sdk "$HOME/theos/sdks/"
+
+      - name: Build rootless package
+        working-directory: OnlineTranslator
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+
+      - name: Show what was built (architectures)
+        working-directory: OnlineTranslator
+        run: |
+          ls -la packages
+          rm -rf /tmp/x && mkdir /tmp/x && dpkg-deb -x packages/*.deb /tmp/x
+          dpkg-deb -I packages/*.deb | grep -E "Package|Version|Depends|Architecture"
+          for f in $(find /tmp/x -type f \( -name '*.dylib' -o -name OnlineTranslatorPrefs \)); do
+            echo "== $f"; lipo -info "$f"; otool -hv "$f" | head -20
+          done
+
+      - name: Upload the .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnlineTranslator-deb
+          path: OnlineTranslator/packages/*.deb
