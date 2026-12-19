@@ -1,0 +1,185 @@
+{
+  "minVersion": "0.1",
+  "class": "DepictionTabView",
+  "tintColor": "#2D7FF9",
+  "tabs": [
+    {
+      "tabname": "פרטים",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תרגום אוטומטי של כל אפליקציה",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "OnlineTranslator מתרגם אונליין את הטקסט שמוצג באפליקציות שתבחר, לכל שפה שתרצה. בוחרים את האפליקציות מתוך רשימה עם חיפוש בהגדרות, ורק בהן הטוויק פועל.",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "תכונות",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- 31 שפות יעד, ושדה לקוד שפה חופשי לכל שפה אחרת\n- בחירת אפליקציות מתוך רשימה עם חיפוש ואייקונים\n- שרת תרגום ראשי עם שרת גיבוי, איחוד בקשות ומטמון לשמירת תרגומים\n- מתרגם תוויות, כפתורים, תיבות טקסט וטקסט חיפוש\n- ממשק הגדרות בעברית, אנגלית, צרפתית, ספרדית, גרמנית, רוסית וערבית (לפי שפת המכשיר)\n- תרגום מסך (אופציונלי): כפתור צף שמתרגם גם טקסט בתוך תמונות ובמשחקים, באמצעות זיהוי טקסט במכשיר\n- אפשרות לא לתרגם שמות של אנשים, כשכל שאר הטקסט, כולל תפריטים וכפתורים, ממשיך להיות מתורגם",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "גרסה",
+          "text": "1.10.0"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "יוצר",
+          "text": "Omri Guez"
+        },
+        {
+          "class": "DepictionTableTextView",
+          "title": "דורש",
+          "text": "iOS 15+ ג'יילברייק rootless (Dopamine)"
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "חשוב לדעת",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- נדרש חיבור לאינטרנט.\n- הטקסט שמוצג באפליקציות שנבחרו נשלח לשרתי תרגום אונליין (Microsoft / Google).\n- לא פועל באפליקציות המערכת של אפל, ולא על טקסט שמצויר ב-SwiftUI או בספריות רינדור מותאמות.",
+          "useSpacing": true
+        }
+      ]
+    },
+    {
+      "tabname": "שינויים",
+      "class": "DepictionStackView",
+      "views": [
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.10.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- הטוויק נטען רק באפליקציות שבחרת\n- הגנה מקריסות חוזרות: כיבוי עצמי ל-24 שעות אחרי 3 קריסות ברציפות, וכפתור הפעלה מחדש בהגדרות\n- תרגום לעברית וערבית מיושר לימין\n- כפתור \"בדוק חיבור לשרת התרגום\" בהגדרות",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.9.2",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- בורר שפת ממשק בהגדרות\n- בלי חלון קופץ אחרי \"נקה מטמון\": מחיקה בלחיצה שנייה והודעה בתוך הכפתור\n- שורות הגרסה והיוצר ב\"אודות\" מציגות ערך",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.9.1",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- חדש: \"אל תתרגם שמות של אנשים\" (פעיל כברירת מחדל). שמות ושמות משתמש נשארים כמו שהם, ותפריטים, כפתורים וכל שאר הטקסט ממשיכים להיות מתורגמים",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.8.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- חדש: תרגום מסך. כפתור צף (כבוי כברירת מחדל) שמתרגם את כל הטקסט שעל המסך, כולל טקסט בתוך תמונות ובמשחקים",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.7.1",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- תיקון: שינוי שפת היעד נקלט עכשיו בוודאות\n- זיהוי שפה מקומי: טקסט שכבר כתוב בשפת היעד לא נשלח לשרת",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.7.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- תרגום מהיר יותר: הבקשה הראשונה יוצאת אחרי 30ms, וחימום מראש של החיבור לשרת\n- עד 3 בקשות במקביל, קבוצות של עד 40 טקסטים\n- ניסיון חוזר מהיר אחרי כשל רשת קצר",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.6.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- \"נקה מטמון\" מנקה גם אפליקציות סגורות\n- דילוג על כתובות, מיילים, אזכורים ושמות טכניים\n- הגנה מהצפה בטקסט שמתחלף מהר\n- הערת פרטיות בהגדרות",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSeparatorView"
+        },
+        {
+          "class": "DepictionSubheaderView",
+          "title": "1.5.0",
+          "useBoldText": true,
+          "useBottomMargin": false
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- ממשק ההגדרות ב-7 שפות",
+          "useSpacing": true
+        }
+      ]
+    }
+  ]
+}
