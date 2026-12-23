@@ -1,0 +1,25 @@
+OnlineTranslator
+Copyright (c) 2026 Omri Guez. All rights reserved.
+
+This software, including its source code, user interface texts, logo and
+documentation, is the property of Omri Guez.
+
+Permission is granted to install and use the compiled package
+(com.omri.onlinetranslator) for personal, non-commercial use.
+
+Without prior written permission from the author you may not:
+  - copy, modify, merge or create derivative works of the software or its source code;
+  - redistribute, sell, rent, sublicense or publish the software or any part of it,
+    in source or compiled form, including in other package repositories;
+  - remove or change this notice, the author credit "Omri Guez", or the logo;
+  - present the software or any part of it as your own work.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.
+
+Third-party services used at run time (Microsoft Translator, Google Translate,
+Apple Vision) belong to their respective owners and are subject to their own terms.
+Contact: github.com/Korel2000
