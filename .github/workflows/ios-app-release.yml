@@ -1,0 +1,86 @@
+name: iOS app - release to App Store Connect (signed)
+
+# Needs these repository secrets (you add them yourself in Settings > Secrets):
+#   APPLE_TEAM_ID, CERT_P12_BASE64, CERT_PASSWORD, KEYCHAIN_PASSWORD,
+#   PROFILE_APP_BASE64, PROFILE_EXT_BASE64   (App Store distribution profiles for the two bundle ids)
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64   (App Store Connect API key)
+on:
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: ios-app
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+
+      - name: Import certificate and profiles
+        env:
+          CERT_P12_BASE64: ${{ secrets.CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          PROFILE_APP_BASE64: ${{ secrets.PROFILE_APP_BASE64 }}
+          PROFILE_EXT_BASE64: ${{ secrets.PROFILE_EXT_BASE64 }}
+        run: |
+          echo "$CERT_P12_BASE64" | base64 --decode > cert.p12
+          security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
+          security set-keychain-settings -lut 21600 build.keychain
+          security import cert.p12 -k build.keychain -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" build.keychain
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          echo "$PROFILE_APP_BASE64" | base64 --decode > app.mobileprovision
+          echo "$PROFILE_EXT_BASE64" | base64 --decode > ext.mobileprovision
+          for f in app ext; do
+            uuid=$(grep -a -A1 UUID $f.mobileprovision | grep -io "[0-9a-f-]\{36\}" | head -1)
+            cp $f.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/$uuid.mobileprovision"
+            name=$(security cms -D -i $f.mobileprovision | plutil -extract Name raw -)
+            echo "${f}_profile=$name" >> $GITHUB_ENV
+          done
+
+      - name: Archive
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          xcodebuild archive -project OnlineTranslator.xcodeproj -scheme OnlineTranslator \
+            -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }}
+        # note: the two targets use their own profiles through the export options below
+
+      - name: Export
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key><dict>
+              <key>com.omri.translator</key><string>$app_profile</string>
+              <key>com.omri.translator.share</key><string>$ext_profile</string>
+            </dict>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath build/export
+
+      - name: Upload to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios --file build/export/OnlineTranslator.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"

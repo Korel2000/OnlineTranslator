@@ -1,0 +1,4 @@
+*.xcodeproj
+build/
+Payload/
+.DS_Store

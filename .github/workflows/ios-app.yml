@@ -1,0 +1,57 @@
+name: Build iOS App Store app (unsigned)
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios-app/**', '.github/workflows/ios-app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: ios-app
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: Build (Release, no signing)
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project OnlineTranslator.xcodeproj \
+            -scheme OnlineTranslator \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/OnlineTranslator.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | (xcpretty || cat)
+
+      - name: Package an unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/OnlineTranslator.xcarchive/Products/Applications/OnlineTranslator.app Payload/
+          mkdir -p built
+          zip -qr built/OnlineTranslator-unsigned.ipa Payload
+          ls -la built
+
+      - name: Commit the build
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f ios-app/built/OnlineTranslator-unsigned.ipa
+          git commit -m "Built unsigned ipa [skip ci]" || echo "nothing to commit"
+          git pull --rebase origin main
+          git push
