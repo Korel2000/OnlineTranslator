@@ -13,6 +13,8 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: NO
+    OTR_TRANSLATE_ENDPOINT: ""
+    OTR_TRANSLATE_TOKEN: ""
 targets:
   OnlineTranslator:
     type: application
@@ -38,6 +40,8 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
+        OTRTranslateEndpoint: "$(OTR_TRANSLATE_ENDPOINT)"
+        OTRTranslateToken: "$(OTR_TRANSLATE_TOKEN)"
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
@@ -70,6 +74,8 @@ targets:
         CFBundleLocalizations: [en, he]
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        OTRTranslateEndpoint: "$(OTR_TRANSLATE_ENDPOINT)"
+        OTRTranslateToken: "$(OTR_TRANSLATE_TOKEN)"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.share-services
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController

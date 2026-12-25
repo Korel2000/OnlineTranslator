@@ -40,3 +40,12 @@
 "Translations are kept on this device so the same text is never translated twice." = "Translations are kept on this device so the same text is never translated twice.";
 "Type or paste text" = "Type or paste text";
 "Version" = "Version";
+"Auto-detect" = "Auto-detect";
+"Translate from" = "Translate from";
+"Swap languages" = "Swap languages";
+"Detected: %@" = "Detected: %@";
+"Recent" = "Recent";
+"Clear history" = "Clear history";
+"Keep recent translations" = "Keep recent translations";
+"Recent translations of the Text tab are kept on this device only." = "Recent translations of the Text tab are kept on this device only.";
+"Support" = "Support";

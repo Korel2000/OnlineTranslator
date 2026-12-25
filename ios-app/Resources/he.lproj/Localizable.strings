@@ -40,3 +40,12 @@
 "Translations are kept on this device so the same text is never translated twice." = "התרגומים נשמרים במכשיר כדי שאותו טקסט לא יתורגם פעמיים.";
 "Type or paste text" = "הקלידו או הדביקו טקסט";
 "Version" = "גרסה";
+"Auto-detect" = "זיהוי אוטומטי";
+"Translate from" = "תרגום מ";
+"Swap languages" = "החלפת שפות";
+"Detected: %@" = "זוהתה שפה: %@";
+"Recent" = "אחרונים";
+"Clear history" = "ניקוי היסטוריה";
+"Keep recent translations" = "שמירת תרגומים אחרונים";
+"Recent translations of the Text tab are kept on this device only." = "התרגומים האחרונים בלשונית הטקסט נשמרים במכשיר זה בלבד.";
+"Support" = "תמיכה";

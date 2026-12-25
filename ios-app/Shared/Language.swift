@@ -48,6 +48,16 @@ struct Language: Identifiable, Hashable {
         return all.first(where: { $0.code == code }) ?? all[1]
     }
 
+    /// Maps a code a service reports (iw, nb, zh, zh-Hant…) to a code of the list, or nil when the list has no such language.
+    static func normalize(_ raw: String) -> String? {
+        var code = raw
+        if code == "iw" { code = "he" }
+        if code == "nb" || code == "nn" { code = "no" }
+        if code == "zh" || code == "zh-Hans" { code = "zh-CN" }
+        if code == "zh-Hant" { code = "zh-TW" }
+        return all.contains(where: { $0.code == code }) ? code : nil
+    }
+
     /// Default target: the device language (Spanish when the device is English, so the first translation is visible).
     static func deviceDefault() -> String {
         let preferred = Locale.preferredLanguages.first ?? "en"

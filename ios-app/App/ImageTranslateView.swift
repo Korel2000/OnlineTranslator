@@ -20,6 +20,7 @@ struct ImageTranslateView: View {
     private struct Job: Hashable {
         let version: Int
         let language: String
+        let source: String
     }
 
     private var shown: UIImage? {
@@ -30,7 +31,7 @@ struct ImageTranslateView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 12) {
-                LanguageButton(code: $settings.targetCode)
+                LanguageBar(source: $settings.sourceCode, target: $settings.targetCode)
                     .padding(.top, 4)
 
                 ZStack {
@@ -72,7 +73,7 @@ struct ImageTranslateView: View {
         .alert(item: Binding(get: { savedMessage.map { AlertText(text: $0) } }, set: { _ in savedMessage = nil })) { item in
             Alert(title: Text(item.text))
         }
-        .task(id: Job(version: sourceVersion, language: settings.targetCode)) { await run() }
+        .task(id: Job(version: sourceVersion, language: settings.targetCode, source: settings.sourceCode)) { await run() }
     }
 
     private struct AlertText: Identifiable {
@@ -130,12 +131,13 @@ struct ImageTranslateView: View {
         errorText = nil
         defer { busy = false }
         do {
-            let output = try await ImageTranslator.translate(image, to: settings.target) { text in
+            let output = try await ImageTranslator.translate(image, to: settings.target, from: settings.source) { text in
                 DispatchQueue.main.async { status = text }
             }
             if Task.isCancelled { return }
             result = output
             showOriginal = false
+            if output.blockCount > 0 { Haptics.success() }
         } catch is CancellationError {
             return
         } catch {

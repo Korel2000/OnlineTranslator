@@ -4,6 +4,8 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var settings: AppSettings
     @State private var cleared = false
+    @AppStorage("saveHistory") private var saveHistory = true
+    @StateObject private var history = HistoryStore.shared
 
     private var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -27,6 +29,15 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle("Keep recent translations", isOn: $saveHistory)
+                    if !history.items.isEmpty {
+                        Button("Clear history") { history.clear() }
+                    }
+                } footer: {
+                    Text("Recent translations of the Text tab are kept on this device only.")
+                }
+
+                Section {
                     Button(cleared ? NSLocalizedString("Cache cleared", comment: "") : NSLocalizedString("Clear translation cache", comment: "")) {
                         TranslationEngine.shared.clearCache()
                         cleared = true
@@ -40,6 +51,9 @@ struct SettingsView: View {
                         .font(.footnote)
                     if let url = URL(string: AppConstants.privacyURL) {
                         Link("Privacy policy", destination: url)
+                    }
+                    if let url = URL(string: AppConstants.supportURL) {
+                        Link("Support", destination: url)
                     }
                 } header: {
                     Text("Privacy")

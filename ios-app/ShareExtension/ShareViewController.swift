@@ -92,7 +92,7 @@ struct ShareRootView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 12) {
-                LanguageButton(code: $settings.targetCode).padding(.top, 6)
+                LanguageBar(source: $settings.sourceCode, target: $settings.targetCode).padding(.top, 6)
 
                 ZStack {
                     switch model.content {
@@ -142,7 +142,7 @@ struct ShareRootView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { close() } }
             }
         }
-        .task(id: JobKey(content: contentKey, language: settings.targetCode)) { await run() }
+        .task(id: JobKey(content: contentKey, language: settings.targetCode + ">" + settings.sourceCode)) { await run() }
     }
 
     private var isLoading: Bool {
@@ -206,7 +206,7 @@ struct ShareRootView: View {
             busy = true
             defer { busy = false }
             do {
-                let result = try await ImageTranslator.translate(image, to: settings.target) { text in
+                let result = try await ImageTranslator.translate(image, to: settings.target, from: settings.source, maxSide: 1800) { text in
                     DispatchQueue.main.async { status = text }
                 }
                 if Task.isCancelled { return }
@@ -220,7 +220,7 @@ struct ShareRootView: View {
             busy = true
             defer { busy = false }
             do {
-                let text = try await TranslationEngine.shared.translate(original, to: settings.targetCode)
+                let text = try await TranslationEngine.shared.translate(TranslationEngine.chunks(of: original), to: settings.targetCode, from: settings.source).joined(separator: "\n")
                 if Task.isCancelled { return }
                 translatedText = text
             } catch {

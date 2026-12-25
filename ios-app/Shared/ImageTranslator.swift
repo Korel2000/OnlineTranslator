@@ -21,14 +21,15 @@ enum ImageTranslator {
         }
     }
 
-    static func translate(_ source: UIImage, to language: Language, status: @escaping (String) -> Void) async throws -> ImageTranslation {
-        let base = normalized(source)
+    static func translate(_ source: UIImage, to language: Language, from sourceLanguage: String? = nil, maxSide: CGFloat = 2600,
+                          status: @escaping (String) -> Void) async throws -> ImageTranslation {
+        let base = normalized(source, maxSide: maxSide)
         status(NSLocalizedString("Reading the text…", comment: ""))
         let blocks = try await OCRService.recognize(base)
         if blocks.isEmpty { return ImageTranslation(original: base, translated: base, blockCount: 0) }
 
         status(NSLocalizedString("Translating…", comment: ""))
-        let translations = try await TranslationEngine.shared.translate(blocks.map { $0.text }, to: language.code)
+        let translations = try await TranslationEngine.shared.translate(blocks.map { $0.text }, to: language.code, from: sourceLanguage)
 
         status(NSLocalizedString("Drawing the result…", comment: ""))
         let result = render(base: base, blocks: blocks, translations: translations, rtl: language.isRTL)

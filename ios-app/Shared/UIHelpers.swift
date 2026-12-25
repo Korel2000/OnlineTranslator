@@ -151,6 +151,7 @@ final class ImageSaver: NSObject {
 
 struct LanguagePickerView: View {
     @Binding var selection: String
+    var allowsAuto = false
     @Environment(\.presentationMode) private var presentation
     @State private var query = ""
 
@@ -160,22 +161,31 @@ struct LanguagePickerView: View {
         return Language.all.filter { $0.name.lowercased().contains(q) || $0.code.lowercased().contains(q) }
     }
 
+    private func row(_ title: String, code: String) -> some View {
+        Button {
+            selection = code
+            presentation.wrappedValue.dismiss()
+        } label: {
+            HStack {
+                Text(title).foregroundColor(.primary)
+                Spacer()
+                if code == selection { Image(systemName: "checkmark").foregroundColor(.accentColor) }
+            }
+        }
+    }
+
     var body: some View {
         NavigationView {
-            List(filtered) { language in
-                Button {
-                    selection = language.code
-                    presentation.wrappedValue.dismiss()
-                } label: {
-                    HStack {
-                        Text(language.title).foregroundColor(.primary)
-                        Spacer()
-                        if language.code == selection { Image(systemName: "checkmark").foregroundColor(.accentColor) }
-                    }
+            List {
+                if allowsAuto && query.isEmpty {
+                    row("🌐 " + NSLocalizedString("Auto-detect", comment: ""), code: "auto")
+                }
+                ForEach(filtered) { language in
+                    row(language.title, code: language.code)
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
-            .navigationTitle(Text("Translate to"))
+            .navigationTitle(Text(LocalizedStringKey(allowsAuto ? "Translate from" : "Translate to")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -188,13 +198,17 @@ struct LanguagePickerView: View {
 
 struct LanguageButton: View {
     @Binding var code: String
+    var allowsAuto = false
     @State private var showing = false
+
+    private var title: String {
+        return code == "auto" ? "🌐 " + NSLocalizedString("Auto-detect", comment: "") : Language.find(code).title
+    }
 
     var body: some View {
         Button { showing = true } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "globe")
-                Text(Language.find(code).title).fontWeight(.semibold)
+            HStack(spacing: 6) {
+                Text(title).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
                 Image(systemName: "chevron.down").font(.caption)
             }
             .padding(.horizontal, 14)
@@ -202,6 +216,37 @@ struct LanguageButton: View {
             .background(Color(.secondarySystemBackground))
             .clipShape(Capsule())
         }
-        .sheet(isPresented: $showing) { LanguagePickerView(selection: $code) }
+        .accessibilityLabel(Text(LocalizedStringKey(allowsAuto ? "Translate from" : "Translate to")))
+        .accessibilityValue(Text(title))
+        .sheet(isPresented: $showing) { LanguagePickerView(selection: $code, allowsAuto: allowsAuto) }
     }
+}
+
+/// "from  ⇄  to" row used by the Pictures and Text tabs.
+struct LanguageBar: View {
+    @Binding var source: String
+    @Binding var target: String
+    var onSwap: (() -> Void)?
+    var canSwap = true
+
+    var body: some View {
+        HStack(spacing: 8) {
+            LanguageButton(code: $source, allowsAuto: true)
+            if let onSwap = onSwap {
+                Button(action: onSwap) {
+                    Image(systemName: "arrow.left.arrow.right").font(.body.weight(.semibold))
+                }
+                .disabled(!canSwap)
+                .accessibilityLabel(Text("Swap languages"))
+            } else {
+                Image(systemName: "arrow.forward").foregroundColor(.secondary)
+            }
+            LanguageButton(code: $target)
+        }
+    }
+}
+
+enum Haptics {
+    static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+    static func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
 }
