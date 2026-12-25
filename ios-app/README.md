@@ -11,18 +11,18 @@ translation), translates typed text, and adds a Share extension that works from 
 `.github/workflows/ios-app.yml` (in the repository root) builds an unsigned `.ipa` on every push (file `ios-app/built/OnlineTranslator-unsigned.ipa`).
 
 ## Publish on the App Store
-You need your own Apple Developer account (99 USD/year). Never share its password with anyone.
-1. developer.apple.com: create the App IDs `com.omri.translator` and `com.omri.translator.share`, and the App Group `group.com.omri.translator` (add it to both IDs).
-2. appstoreconnect.apple.com: create the app (name, bundle id `com.omri.translator`), fill in the privacy answers (see below) and the privacy policy URL.
-3. Either open the project on a Mac in Xcode (Product > Archive > Distribute), or add the secrets listed at the top of
-   `.github/workflows/ios-app-release.yml` to this repository and run that workflow (uploads to TestFlight). The workflow was not tested.
-4. Add screenshots (6.7" iPhone and 12.9" iPad) and submit for review.
+Follow `appstore/checklist.md` (step by step). Texts for the store page: `appstore/metadata-en.md` and `appstore/metadata-he.md`.
+Signing is automatic (App Store Connect API key), see `.github/workflows/ios-app-release.yml`. That workflow was not run yet.
+Never share your Apple password or keys with anyone; add them only in the GitHub secrets page.
+
+### Translation service
+By default the app uses a public web endpoint. For a long-lived release use the official API through your own small server:
+`server/README.md` (Cloudflare Worker + Google Cloud Translation, about 15 minutes). The app then uses the server first and the public endpoint only as a fallback.
+
+### Features
+Pictures (on-device text recognition, translated text drawn over the picture), Text (auto-detect or chosen source language, swap, listen,
+copy, share, long texts, recent translations kept on the device), Share extension, 31 languages, Hebrew and English interface.
 
 ### App Privacy answers (App Store Connect)
 * Data collected: "Other user content" (text sent for translation), not linked to the user, not used for tracking, purpose: app functionality.
 * No tracking, no accounts, no ads, no analytics.
-
-### Review risk
-The translation engine calls Google's public web translation endpoint (`translate.googleapis.com`), which is not an official, contracted API.
-Apple does not check this, but Google may throttle or block it. For a long-lived release switch `TranslationEngine.swift` to the official
-Google Cloud Translation or DeepL API with your own key (kept on a server, never in the app).
