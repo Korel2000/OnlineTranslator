@@ -40,14 +40,24 @@ jobs:
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
           make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
 
+      - name: Build rootful package (iOS 14 and up, checkra1n / unc0ver / Taurine / palera1n)
+        working-directory: OnlineTranslator
+        run: |
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make clean
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=
+
       - name: Show what was built (architectures)
         working-directory: OnlineTranslator
         run: |
           ls -la packages
-          rm -rf /tmp/x && mkdir /tmp/x && dpkg-deb -x packages/*.deb /tmp/x
-          dpkg-deb -I packages/*.deb | grep -E "Package|Version|Depends|Architecture"
-          for f in $(find /tmp/x -type f \( -name '*.dylib' -o -name OnlineTranslatorPrefs \)); do
-            echo "== $f"; lipo -info "$f"; otool -hv "$f" | head -20
+          for deb in packages/*.deb; do
+            echo "##### $deb"
+            rm -rf /tmp/x && mkdir /tmp/x && dpkg-deb -x "$deb" /tmp/x
+            dpkg-deb -I "$deb" | grep -E "Package|Version|Depends|Architecture"
+            for f in $(find /tmp/x -type f \( -name '*.dylib' -o -name OnlineTranslatorPrefs \)); do
+              echo "== $f"; lipo -info "$f"
+            done
           done
 
       - name: Upload the .deb
